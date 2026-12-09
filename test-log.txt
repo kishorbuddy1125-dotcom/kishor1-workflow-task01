@@ -1,0 +1,28 @@
+T01 | Normal input: APPLICATION-0001 (pending, reviewer recruiter) -> closed
+  expected: ALLOWED: pending->closed by recruiter
+  observed: ALLOWED: pending->closed by recruiter
+  result: PASS
+T02 | Missing or empty input: process([]) with zero records
+  expected: Clear ValueError 'EMPTY INPUT'; no output file produced, nothing guessed
+  observed: ValueError: EMPTY INPUT: no records to process
+  result: PASS
+T03 | Constraint violation: APPLICATION-0023 (open, reviewer viewer) -> pending
+  expected: DENIED: viewer is read-only
+  observed: DENIED: actor 'viewer' may not do open->pending (needs ['recruiter'])
+  result: PASS
+T04 | Constraint violation: APPLICATION-0004 (closed) -> open by recruiter
+  expected: DENIED: closed is terminal
+  observed: DENIED: 'closed' is terminal; no outgoing transitions
+  result: PASS
+T05 | Normal input: APPLICATION-0015 (open, role owner) withdraws -> closed
+  expected: ALLOWED: open->closed by owner
+  observed: ALLOWED: open->closed by owner
+  result: PASS
+T06 | Missing value: record with empty status
+  expected: Flagged 'missing:status'; value left empty (not replaced); no permitted next states
+  observed: data_issues=missing:status; status=''; permitted_next_states=''
+  result: PASS
+T07 | Data check: submitted_date vs dictionary (ISO date/time) across practice-data.csv
+  expected: All 24 values flagged as not ISO; originals preserved
+  observed: 24 of 24 flagged; first value still 'Submitted Date 1'
+  result: PASS

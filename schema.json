@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Application record (synthetic)",
+  "type": "object",
+  "required": ["application_id", "role", "status", "submitted_date", "reviewer_role"],
+  "additionalProperties": false,
+  "properties": {
+    "application_id": {"type": "string", "pattern": "^APPLICATION-\\d{4}$", "description": "Synthetic identifier; preserve as text; unique"},
+    "role": {"enum": ["owner", "agent", "requester"], "description": "Candidate-side role on the application"},
+    "status": {"enum": ["open", "pending", "closed"], "description": "Workflow state; closed is terminal"},
+    "submitted_date": {"type": "string", "description": "Per data dictionary: ISO 8601 date/time (e.g. 2026-01-05 or 2026-01-05T09:30:00Z). NOTE: practice data holds placeholders like 'Submitted Date 1'; flagged, not replaced."},
+    "reviewer_role": {"enum": ["recruiter", "viewer"], "description": "Recruiter-side role; only 'recruiter' may change state"}
+  },
+  "x-transitions": [
+    {"from": "open", "to": "pending", "actors": ["recruiter"]},
+    {"from": "pending", "to": "open", "actors": ["recruiter"]},
+    {"from": "pending", "to": "closed", "actors": ["recruiter"]},
+    {"from": "open", "to": "closed", "actors": ["recruiter", "owner"]}
+  ]
+}

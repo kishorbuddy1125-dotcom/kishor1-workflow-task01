@@ -1,0 +1,8 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,"Normal input: APPLICATION-0001 (pending, reviewer recruiter) -> closed",ALLOWED: pending->closed by recruiter,ALLOWED: pending->closed by recruiter,PASS,src/workflow.py check_transition; logged in output/test-log.txt
+T02,Missing or empty input: process([]) with zero records,"Clear ValueError 'EMPTY INPUT'; no output file produced, nothing guessed",ValueError: EMPTY INPUT: no records to process,PASS,src/workflow.py process(); logged in output/test-log.txt
+T03,"Constraint violation: APPLICATION-0023 (open, reviewer viewer) -> pending",DENIED: viewer is read-only,DENIED: actor 'viewer' may not do open->pending (needs ['recruiter']),PASS,Permission matrix in docs/workflow.md; logged in output/test-log.txt
+T04,Constraint violation: APPLICATION-0004 (closed) -> open by recruiter,DENIED: closed is terminal,DENIED: 'closed' is terminal; no outgoing transitions,PASS,State rule: closed has no outgoing transitions
+T05,"Normal input: APPLICATION-0015 (open, role owner) withdraws -> closed",ALLOWED: open->closed by owner,ALLOWED: open->closed by owner,PASS,Withdraw rule in docs/workflow.md
+T06,Missing value: record with empty status,Flagged 'missing:status'; value left empty (not replaced); no permitted next states,data_issues=missing:status; status=''; permitted_next_states='',PASS,Synthetic record labelled APPLICATION-9999 (test only)
+T07,Data check: submitted_date vs dictionary (ISO date/time) across practice-data.csv,All 24 values flagged as not ISO; originals preserved,24 of 24 flagged; first value still 'Submitted Date 1',PASS,output/practice-data-working.csv column data_issues
